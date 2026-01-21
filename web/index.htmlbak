@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TV / Movie Tracker</title>
+  <style>
+    body{
+      font-family: system-ui, sans-serif;
+      margin: 24px auto;
+;
+      max-width: 980px;
+      background:#111;
+      color:#eee;
+    }
+    h1{ margin:0 0 6px; }
+    h2{ margin:14px 0 8px; }
+    .muted{ color:#aaa; font-size:.95rem; }
+    .card{
+      padding:16px;
+      background:#1c1c1c;
+      border-radius:10px;
+      border:1px solid #2a2a2a;
+      margin-top: 14px;
+    }
+    .tabs{
+      display:flex;
+      gap:10px;
+      margin: 12px 0 4px;
+      flex-wrap: wrap;
+    }
+    .tab{
+      padding:10px 14px;
+      border-radius:10px;
+      border:1px solid #333;
+      background:#161616;
+      color:#eee;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .tab.active{ border-color:#555; background:#222; }
+    .hidden{ display:none; }
+
+    label{ display:block; margin-top:12px; }
+    input, select, button{
+      margin-top:6px;
+      padding:10px;
+      font-size:1rem;
+      width:100%;
+      background:#222;
+      color:#eee;
+      border:1px solid #444;
+      border-radius:6px;
+    }
+    button{ margin-top:14px; cursor:pointer; }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 170px;
+      gap:12px;
+      align-items:end;
+    }
+    .statusline{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #2a2a2a;
+      background:#141414;
+      color:#bbb;
+      min-height: 20px;
+    }
+    .results{ margin-top:12px; border-top:1px solid #333; padding-top:12px; }
+    .result{
+      display:grid;
+      grid-template-columns: 1fr 120px;
+      gap:12px;
+      padding:10px 0;
+      border-bottom:1px solid #222;
+      align-items:center;
+    }
+    .smallbtn{ padding:10px; width:100%; margin-top:0; }
+
+    .pillbox{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 8px; }
+    .pill{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid #333;
+      background:#151515;
+      color:#ddd;
+      font-size:.95rem;
+    }
+    .pill strong{ color:#fff; }
+
+    .list{ margin-top:10px; }
+    .item{
+      padding:10px 0;
+      border-bottom:1px solid #222;
+      display:flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    .item .left{ min-width: 0; }
+    .k{ color:#aaa; font-size:.9rem; }
+    .rightBtns{ display:flex; gap:8px; }
+    .btnGhost{
+      width: auto;
+      padding: 8px 10px;
+      margin-top: 0;
+      background: #191919;
+      border-color: #333;
+      font-size: .95rem;
+    }
+    .sectionSplit{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 860px){
+      .sectionSplit{ grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>TV / Movie Tracker</h1>
+<div class="muted">Track shows/movies. See what’s new / upcoming (next 7 days) at a glance.</div>
+
+<div class="tabs">
+  <button id="tabMain" class="tab active" type="button">Main</button>
+  <button id="tabShows" class="tab" type="button">TV Shows</button>
+  <button id="tabMovies" class="tab" type="button">Movies</button>
+</div>
+
+<!-- MAIN TAB -->
+<section id="pageMain">
+  <div class="card">
+    <h2 style="margin-top:0;">Search & Add</h2>
+
+    <form id="searchForm">
+      <div class="row">
+        <div>
+          <label>
+            Title
+            <input type="text" name="q" placeholder="e.g. Fallout, The Bear, Dune" required />
+          </label>
+        </div>
+        <div>
+          <label>
+            Type
+            <select name="trakt_type" id="searchType">
+              <option value="show">Show</option>
+              <option value="movie">Movie</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <button type="submit">Search</button>
+    </form>
+
+    <div id="searchResults" class="results"></div>
+    <div id="statusLine" class="statusline"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">What’s new / upcoming (next 7 days)</h2>
+
+    <div class="sectionSplit">
+      <div>
+        <div class="pillbox">
+          <div class="pill">TV (7d): <strong id="mainNewShowsCount">0</strong></div>
+        </div>
+        <div id="mainNewShows" class="list muted">Loading…</div>
+      </div>
+
+      <div>
+        <div class="pillbox">
+          <div class="pill">Movies (7d): <strong id="mainNewMoviesCount">0</strong></div>
+        </div>
+        <div id="mainNewMovies" class="list muted">Loading…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWS TAB -->
+<section id="pageShows" class="hidden">
+  <div class="card">
+    <h2 style="margin-top:0;">New / Upcoming (TV — next 7 days)</h2>
+    <div class="pillbox">
+      <div class="pill">Items: <strong id="showsNewCount">0</strong></div>
+      <div class="pill">Tracked: <strong id="showsTrackedCount">0</strong></div>
+    </div>
+    <div id="showsNewList" class="list muted">Loading…</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Tracked TV Shows</h2>
+    <div id="showsTrackedList" class="list muted">Loading…</div>
+  </div>
+</section>
+
+<!-- MOVIES TAB -->
+<section id="pageMovies" class="hidden">
+  <div class="card">
+    <h2 style="margin-top:0;">New releases (Movies — next 7 days)</h2>
+    <div class="pillbox">
+      <div class="pill">Items: <strong id="moviesNewCount">0</strong></div>
+      <div class="pill">Tracked: <strong id="moviesTrackedCount">0</strong></div>
+    </div>
+    <div id="moviesNewList" class="list muted">Loading…</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Tracked Movies</h2>
+    <div id="moviesTrackedList" class="list muted">Loading…</div>
+  </div>
+</section>
+
+<script>
+const tabMain = document.getElementById("tabMain");
+const tabShows = document.getElementById("tabShows");
+const tabMovies = document.getElementById("tabMovies");
+
+const pageMain = document.getElementById("pageMain");
+const pageShows = document.getElementById("pageShows");
+const pageMovies = document.getElementById("pageMovies");
+
+const searchType = document.getElementById("searchType");
+const searchResultsEl = document.getElementById("searchResults");
+const statusLine = document.getElementById("statusLine");
+
+// Main “what’s new”
+const mainNewShows = document.getElementById("mainNewShows");
+const mainNewMovies = document.getElementById("mainNewMovies");
+const mainNewShowsCount = document.getElementById("mainNewShowsCount");
+const mainNewMoviesCount = document.getElementById("mainNewMoviesCount");
+
+// Shows tab
+const showsNewList = document.getElementById("showsNewList");
+const showsTrackedList = document.getElementById("showsTrackedList");
+const showsNewCount = document.getElementById("showsNewCount");
+const showsTrackedCount = document.getElementById("showsTrackedCount");
+
+// Movies tab
+const moviesNewList = document.getElementById("moviesNewList");
+const moviesTrackedList = document.getElementById("moviesTrackedList");
+const moviesNewCount = document.getElementById("moviesNewCount");
+const moviesTrackedCount = document.getElementById("moviesTrackedCount");
+
+function esc(s){
+  return String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+function clear(el){ el.innerHTML = ""; }
+
+// Format ISO date to "M/D/YY @ h:mm AM ET" (US/Eastern)
+function formatET(iso){
+  if (!iso) return "";
+  const d = new Date(iso);
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "2-digit",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  }).formatToParts(d);
+
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  return `${map.month}/${map.day}/${map.year} @ ${map.hour}:${map.minute} ${map.dayPeriod} ET`;
+}
+
+function setActive(tab){
+  tabMain.classList.toggle("active", tab === "main");
+  tabShows.classList.toggle("active", tab === "shows");
+  tabMovies.classList.toggle("active", tab === "movies");
+
+  pageMain.classList.toggle("hidden", tab !== "main");
+  pageShows.classList.toggle("hidden", tab !== "shows");
+  pageMovies.classList.toggle("hidden", tab !== "movies");
+
+  if (tab === "shows") searchType.value = "show";
+  if (tab === "movies") searchType.value = "movie";
+
+  refreshAll();
+}
+
+tabMain.addEventListener("click", () => setActive("main"));
+tabShows.addEventListener("click", () => setActive("shows"));
+tabMovies.addEventListener("click", () => setActive("movies"));
+
+function renderTrackedList(el, items){
+  if (items.length === 0) {
+    el.innerHTML = "<div class='muted'>Nothing tracked yet.</div>";
+    return;
+  }
+  el.innerHTML = items.map(it => {
+    const obj = it.show || it.movie || {};
+    const title = obj.title || "Item";
+    const year = obj.year ? ` (${obj.year})` : "";
+    return `
+      <div class="item">
+        <div class="left">
+          <strong>${esc(title)}${esc(year)}</strong>
+          <div class="k">Added: ${esc(it.listed_at)}</div>
+        </div>
+        <div class="rightBtns">
+          <button class="btnGhost" type="button" disabled title="Remove coming next">Remove</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderShowsCalendar(el, items){
+  if (!items || items.length === 0) {
+    el.innerHTML = "<div class='muted'>Nothing in the next 7 days (per Trakt calendar).</div>";
+    return;
+  }
+
+  el.innerHTML = items.map(it => {
+    const show = it.show || {};
+    const ep = it.episode || {};
+    const showTitle = show.title || "Show";
+    const epLabel = (ep.season != null && ep.number != null) ? `S${ep.season}E${ep.number}` : "Episode";
+    const epTitle = ep.title || "";
+    const airedISO = it.first_aired || ep.first_aired || "";
+    const airedPretty = formatET(airedISO);
+
+    return `
+      <div class="item">
+        <div class="left">
+          <strong>${esc(showTitle)}</strong>
+          <div class="k">${esc(epLabel)} • ${esc(epTitle)} • Airs: ${esc(airedPretty)}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderMoviesPlaceholder(el){
+  el.innerHTML = "<div class='muted'>Movie “new releases” will be enabled when we wire movie release dates (TMDB) in the backend.</div>";
+}
+
+async function refreshAll(){
+  // WATCHLIST
+  const wlRes = await fetch("/trakt/watchlist");
+  const wl = await wlRes.json();
+
+  const wlItems = (wl.status === "ok" && Array.isArray(wl.items)) ? wl.items : [];
+  const showItems = wlItems.filter(it => it.type === "show");
+  const movieItems = wlItems.filter(it => it.type === "movie");
+
+  showsTrackedCount.textContent = String(showItems.length);
+  moviesTrackedCount.textContent = String(movieItems.length);
+
+  if (wl.status !== "ok") {
+    const msg = `<div class="muted">Watchlist error: ${esc(wl.error || "unknown")}</div>`;
+    showsTrackedList.innerHTML = msg;
+    moviesTrackedList.innerHTML = msg;
+  } else {
+    renderTrackedList(showsTrackedList, showItems);
+    renderTrackedList(moviesTrackedList, movieItems);
+  }
+
+  // CALENDAR SHOWS (next 7 days)
+  const calRes = await fetch("/trakt/calendar/shows?days=7");
+  const cal = await calRes.json();
+
+  const calItems = (cal.status === "ok" && Array.isArray(cal.items)) ? cal.items : [];
+
+  showsNewCount.textContent = String(calItems.length);
+  mainNewShowsCount.textContent = String(calItems.length);
+
+  if (cal.status !== "ok") {
+    const msg = `<div class="muted">Calendar error: ${esc(cal.error || "unknown")}</div>`;
+    showsNewList.innerHTML = msg;
+    mainNewShows.innerHTML = msg;
+  } else {
+    renderShowsCalendar(showsNewList, calItems);
+    renderShowsCalendar(mainNewShows, calItems);
+  }
+
+  // MOVIES PLACEHOLDER (for now)
+  moviesNewCount.textContent = "0";
+  mainNewMoviesCount.textContent = "0";
+  renderMoviesPlaceholder(moviesNewList);
+  renderMoviesPlaceholder(mainNewMovies);
+}
+
+function renderSearchResults(traktType, results){
+  clear(searchResultsEl);
+
+  if (!results || results.length === 0) {
+    searchResultsEl.innerHTML = "<div class='muted'>No results.</div>";
+    return;
+  }
+
+  for (const row of results) {
+    const item = (traktType === "show") ? row.show : row.movie;
+    if (!item) continue;
+
+    const title = item.title || "(no title)";
+    const year = item.year ? ` (${item.year})` : "";
+    const ids = item.ids || {};
+    const traktId = ids.trakt;
+
+    const div = document.createElement("div");
+    div.className = "result";
+
+    const left = document.createElement("div");
+    left.innerHTML =
+      `<div><strong>${esc(title)}${esc(year)}</strong></div>
+       <div class="k">Trakt ID: ${esc(traktId)} • Slug: ${esc(ids.slug)}</div>`;
+
+    const btn = document.createElement("button");
+    btn.className = "smallbtn";
+    btn.textContent = "Add";
+    btn.disabled = !traktId;
+
+    btn.addEventListener("click", async () => {
+      statusLine.textContent = "Adding…";
+
+      const params = new URLSearchParams();
+      params.set("trakt_type", traktType === "show" ? "shows" : "movies");
+      params.set("trakt_id", String(traktId));
+
+      const res = await fetch("/trakt/watchlist/add", { method: "POST", body: params });
+      const data = await res.json();
+
+      if (data && data.status === "ok") {
+        statusLine.textContent = `Added: ${title}${year}`;
+      } else {
+        statusLine.textContent = `Add failed: ${data?.error || "unknown error"}`;
+      }
+
+      await refreshAll();
+    });
+
+    div.appendChild(left);
+    div.appendChild(btn);
+    searchResultsEl.appendChild(div);
+  }
+}
+
+document.getElementById("searchForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  statusLine.textContent = "";
+  searchResultsEl.innerHTML = "<div class='muted'>Searching…</div>";
+
+  const form = e.target;
+  const q = form.q.value.trim();
+  const traktType = form.trakt_type.value;
+
+  const url = `/trakt/search?q=${encodeURIComponent(q)}&trakt_type=${encodeURIComponent(traktType)}`;
+  const res = await fetch(url);
+  const data = await res.json();
+
+  if (data.status === "ok") {
+    renderSearchResults(traktType, data.results);
+  } else {
+    searchResultsEl.innerHTML = "<div class='muted'>Search failed.</div>";
+    statusLine.textContent = `Search failed: ${data?.error || "unknown error"}`;
+  }
+});
+
+// initial
+refreshAll();
+</script>
+
+</body>
+</html>
