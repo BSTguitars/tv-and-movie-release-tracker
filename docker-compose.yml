@@ -1,6 +1,6 @@
 services:
   tv-movie-tracker:
-    build: .
+    image: ghcr.io/bstguitars/tv-and-movie-release-tracker:latest
     container_name: tv-movie-tracker
     ports:
       - "8765:8765"

@@ -12,17 +12,21 @@ You will be given:
 - Client Secret
 
 2) Create a `.env` file
-In the same folder as `docker-compose.yml`, create a file named `.env` and add:
+Copy the example file and edit it:
 
-TRAKT_CLIENT_ID=PASTE_YOUR_CLIENT_ID_HERE  
-TRAKT_CLIENT_SECRET=PASTE_YOUR_CLIENT_SECRET_HERE  
+cp .env.example .env
+
+Then open `.env` and add your keys:
+
+TRAKT_CLIENT_ID=PASTE_YOUR_CLIENT_ID_HERE
+TRAKT_CLIENT_SECRET=PASTE_YOUR_CLIENT_SECRET_HERE
 
 3) Start the app
 From this directory, run:
 
-docker compose up -d --build
+docker compose up -d
 
-Docker will download dependencies, build the image, and start the container.
+Docker will download the image and start the container.
 The app will automatically restart on server reboots.
 
 4) Open the web UI
