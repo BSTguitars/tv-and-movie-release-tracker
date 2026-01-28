@@ -156,6 +156,7 @@
   <button id="tabMain" class="tab active" type="button">Main</button>
   <button id="tabShows" class="tab" type="button">TV Shows</button>
   <button id="tabMovies" class="tab" type="button">Movies</button>
+  <button id="tabTraktAuth" class="tab" type="button">Trakt Login</button>
 </div>
 
 <!-- MAIN TAB -->
@@ -326,6 +327,9 @@ function setActive(tab){
 tabMain.addEventListener("click", () => setActive("main"));
 tabShows.addEventListener("click", () => setActive("shows"));
 tabMovies.addEventListener("click", () => setActive("movies"));
+document.getElementById("tabTraktAuth").addEventListener("click", () => {
+  window.location.href = "/auth/trakt";
+});
 
 function pickPosterFromShow(showObj){
   // Calendar responses include: show.images.poster[0] etc.
